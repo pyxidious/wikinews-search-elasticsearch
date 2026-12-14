@@ -1,8 +1,9 @@
-"""Test di integrazione su Elasticsearch reale (saltati se il server non e' raggiungibile).
+"""Test di integrazione su Elasticsearch reale (obbligatori con REQUIRE_ELASTICSEARCH=1).
 
 Avvio locale:  docker compose up -d      poi:  python -m pytest
 """
 import json
+from math import isfinite
 from pathlib import Path
 
 import pytest
@@ -68,8 +69,15 @@ def test_stopwords_alone_return_nothing(run):
     assert run("il di la per").total == 0
 
 
-def test_title_match_is_ranked_above_body_mentions(run):
-    assert ids(run("inflazione"))[0] == "1005"
+def test_uniform_bm25_retrieves_title_and_body_matches(run):
+    result = run("inflazione")
+
+    assert result.total == 2
+    assert set(ids(result)) == {"1005", "1015"}  # rispettivamente solo titolo e solo corpo
+
+    scores = [hit.score for hit in result.hits]
+    assert all(score is not None and isfinite(score) and score > 0 for score in scores)
+    assert scores == sorted(scores, reverse=True)
 
 
 def test_phrase_query(run):

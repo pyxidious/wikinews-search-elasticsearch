@@ -8,7 +8,7 @@ e della comunicazione con Elasticsearch. La strategia e' una piramide: test velo
 | Unitari (dati) | `tests/test_parsing.py` | no | pulizia HTML, date, categorie, scarto di record non validi, lettura di tar.gz / gz / NDJSON, righe corrotte |
 | Unitari (query DSL) | `tests/test_es_dsl.py` | no | forma della query (`simple_query_string`, pesi uniformi della configurazione B, filtri `term`, ordinamento, offset di paginazione, limite di 10.000), parsing della risposta, snippet di riserva con escape, definizione di analizzatore e mapping |
 | Sistema (web) | `tests/test_web_offline.py` | no | pagine, API, 404, parametri non validi, XSS, errori chiari se ES e' spento o manca l'indice, con un **client ES finto** (`tests/fakes.py`) |
-| Integrazione | `tests/test_es_integration.py` | **si** | indicizzazione (conteggio, ricostruzione, `--limit`), output dell'analizzatore (`_analyze`), stemming, elisione, accenti, stopword, boost del titolo, frasi, esclusioni, trattini, filtri, faccette, paginazione, query malformate, highlighting con escape |
+| Integrazione | `tests/test_es_integration.py` | **si** | indicizzazione (conteggio, ricostruzione, `--limit`), output dell'analizzatore (`_analyze`), stemming, elisione, accenti, stopword, corrispondenze nel titolo e nel corpo ordinate per punteggio BM25, frasi, esclusioni, trattini, filtri, faccette, paginazione, query malformate, highlighting con escape |
 | Qualita' del ranking | `test_es_integration.py::test_gold_set_metrics` + `relevance_queries.json` | **si** | gold set di query con documento atteso: **Precision@1 >= 0.8** e **MRR >= 0.9** |
 | Sistema end-to-end | `test_es_integration.py::test_web_*` | **si** | app Flask + Elasticsearch reale |
 | Prestazioni | `test_es_integration.py::test_query_latency_on_small_index` | **si** | latenza p95 < 250 ms |
@@ -22,6 +22,7 @@ e della comunicazione con Elasticsearch. La strategia e' una piramide: test velo
 * **Indice di test dedicato**: ogni esecuzione crea un indice con nome casuale e lo cancella alla fine; non tocca l'indice `itwikinews`.
 * **Corpus di prova piccolo e controllato** (`tests/sample_data.py`): ogni documento esercita un caso preciso (flessione, accenti, titolo contro corpo, testo con `<script>` escapato).
 * **Un solo shard** nei test e nell'app: con piu' shard le statistiche BM25 sono per-shard e il ranking su pochi documenti diventa instabile.
+* **Configurazione B predefinita** con analizzatore italiano e pesi BM25 uniformi per `title` e `body`. A parità di punteggio si usa l'ID articolo crescente. Il peso `title^3` appartiene alla configurazione sperimentale storica C.
 * **Soglie del gold set**: se cambiano analizzatore o pesi, il test segnala le regressioni. Un fallimento va investigato senza abbassare le soglie per far passare la suite.
 * **Il dump reale non e' nei test automatici** (grande e variabile): si usa lo smoke test opzionale e la checklist manuale.
 
@@ -60,6 +61,8 @@ python -m pytest                        # tutto
 python -m pytest -m "not elasticsearch" # solo test senza server
 python -m pytest --cov=wikinews_search
 ```
+
+In locale i test di integrazione vengono saltati se Elasticsearch non è raggiungibile. In CI, `REQUIRE_ELASTICSEARCH=1` rende l'indisponibilità del servizio un errore.
 
 ## Consolidamento e collegamento alle slide
 

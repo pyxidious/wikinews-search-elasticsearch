@@ -44,16 +44,16 @@ def fake_client(fake_es):
     return create_app(client=fake_es, index_name="test").test_client()
 
 
-# ---- test di integrazione (Elasticsearch reale; saltati se non raggiungibile) ----------------
+# ---- test di integrazione (Elasticsearch reale) ----------------------------------------------
 @pytest.fixture(scope="session")
 def es():
     client = Elasticsearch(ES_URL, request_timeout=30)
-    try:
-        reachable = client.ping()
-    except Exception:
-        reachable = False
-    if not reachable:
-        pytest.skip(f"Elasticsearch non raggiungibile su {ES_URL}")
+    if not client.ping():
+        client.close()
+        message = f"Elasticsearch non raggiungibile su {ES_URL}"
+        if os.environ.get("REQUIRE_ELASTICSEARCH") == "1":
+            pytest.fail(message, pytrace=False)
+        pytest.skip(message)
     return client
 
 

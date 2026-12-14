@@ -1,5 +1,6 @@
 # Wikinews Search — Elasticsearch
 
+[![CI](https://github.com/pyxidious/wikinews-search-elasticsearch/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/pyxidious/wikinews-search-elasticsearch/actions/workflows/ci.yml)
 ![Python](https://img.shields.io/badge/Python-3.10%2B-3776AB?logo=python&logoColor=white)
 ![Elasticsearch](https://img.shields.io/badge/Elasticsearch-8.15-005571?logo=elasticsearch&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-3.0%2B-000000?logo=flask&logoColor=white)
@@ -159,7 +160,7 @@ The experimental framework compares three retrieval configurations:
 | B | Custom Italian | BM25 | Uniform |
 | C | Custom Italian | BM25 | Title boosted (`title^3`) |
 
-**Configuration B is the default application configuration.**
+**Configuration B is the application default.** Title-only and body-only matches are ordered by BM25 score, with ties resolved by ascending article ID. The `title^3` boost belongs to historical configuration C.
 
 Configurations B and C share the same Italian-language index. Changing search-time field weights does not require reindexing.
 
@@ -475,7 +476,7 @@ python -m pytest
 
 The project includes unit tests, web application tests and Elasticsearch integration tests.
 
-Integration tests are skipped when Elasticsearch is unavailable. The GitHub Actions continuous integration workflow starts Elasticsearch to execute the complete test suite.
+Local integration tests are skipped when Elasticsearch is unavailable. GitHub Actions requires a healthy Elasticsearch service and fails if the tests cannot connect to it.
 
 See [TESTING.md](TESTING.md) for the testing strategy.
 
@@ -657,7 +658,7 @@ Il framework sperimentale confronta tre configurazioni:
 | B | Italiano personalizzato | BM25 | Uniformi |
 | C | Italiano personalizzato | BM25 | Titolo potenziato (`title^3`) |
 
-**La configurazione B rappresenta la configurazione predefinita dell'applicazione.**
+**La configurazione B è quella predefinita dell'applicazione.** I risultati che corrispondono solo nel titolo o solo nel corpo sono ordinati per punteggio BM25 e, a parità di punteggio, per ID articolo crescente. Il peso `title^3` appartiene alla configurazione sperimentale storica C.
 
 Le configurazioni B e C condividono lo stesso indice italiano. La modifica dei pesi in fase di ricerca non richiede una nuova indicizzazione.
 
@@ -973,7 +974,7 @@ python -m pytest
 
 Il progetto comprende test unitari, test dell'applicazione web e test di integrazione con Elasticsearch.
 
-I test di integrazione vengono saltati quando Elasticsearch non è disponibile. Il workflow di integrazione continua di GitHub Actions avvia Elasticsearch per eseguire l'intera suite.
+In locale i test di integrazione vengono saltati quando Elasticsearch non è disponibile. GitHub Actions richiede che Elasticsearch sia operativo e segnala un errore se i test non riescono a connettersi.
 
 Per approfondire la strategia di testing consultare [TESTING.md](TESTING.md).
 
